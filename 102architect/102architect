@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+
+from math import *
+import sys
+
+def vector(x, y):
+    return [[x], [y], [1]]
+
+def translation_matrix(i, j):
+    return [[1, 0, i], [0, 1, j], [0, 0, 1]]
+
+def scaling_matrix(m, n):
+    return [[m, 0, 0], [0, n, 0], [0, 0, 1]]
+
+def rotation_matrix(n): #angle
+    return [[cos(n), -sin(n), 0], [sin(n), cos(n), 0], [0, 0, 1]]
+
+def reflection_matrix(n):
+    return [[cos(2*n), sin(2*n), 0], [sin(2*n), -cos(2*n), 0], [0, 0, 1]]
+
+def multiplies_matrix_vector(matrix, vector):
+    first = matrix[0][0] * vector[0][0] + matrix[0][1] * vector[1][0] + matrix[0][2] * vector[2][0]
+    second = matrix[1][0] * vector[0][0] + matrix[1][1] * vector[1][0] + matrix[1][2] * vector[2][0]
+    third = matrix[2][0] * vector[0][0] + matrix[2][1] * vector[1][0] + matrix[2][2] * vector[2][0]
+    return [[first], [second], [third]]
+
+def multiplies_matrix(matrix1, matrix2):
+    matrix1_ligne = len(matrix1)
+    matrix1_colonne = len(matrix1[0])
+    matrix2_ligne = len(matrix2)
+    matrix2_colonne = len(matrix2[0])
+    if (matrix1_colonne != matrix2_ligne):
+        sys.stderr.write("Impossible to multiplies matrix\n")
+        sys.exit(84)
+    else:
+        matrix_final = [[0 for i in range(matrix2_colonne)] for i in range(matrix1_ligne)]
+    for ligne in range(matrix1_ligne):
+        for colonne in range(matrix2_colonne):
+            for k in range(matrix1_colonne):
+                matrix_final[ligne][colonne] += matrix1[ligne][k] * matrix2[k][colonne]
+    return matrix_final
+    
+
+nb_arg = len(sys.argv)
+
+if (nb_arg == 2):
+    if (sys.argv[1] == "-h"):
+        print("USAGE")
+        print("\t./102architect x y transfo1 arg11 [arg12] [transfo2 arg21 [arg22]] ...")
+        print("\n")
+        print("DESCRIPTION")
+        print("\tx abscissa of the original point")
+        print("\ty ordinate of the original point")
+        print("\ttransfo arg1 [arg2]")
+        print("\t-t i j translation along vector (i, j)")
+        print("\t-z m n scaling by factors m (x-axis) and n (y-axis)")
+        print("\t-r d \trotation centered in O by a d degree angle")
+        print("\t-s d \treflection over the axis passing through O with an inclination angle of d degrees")
+        sys.exit(0)
+
+if (nb_arg < 5):
+    sys.stderr.write("Usage info: ./102architect.py -h\n")
+    sys.exit(84)
+
+try:
+    x = float(sys.argv[1])
+    y = float(sys.argv[2])
+except:
+    sys.stderr.write("x & y must be numbers\n")
+    sys.exit(84)
+
+i = 3
+
+def verif_duo(i, nb_arg):
+    if (i + 2 >= nb_arg):
+        sys.stderr.write("need more data\n")
+        sys.exit(84)
+    try:
+        a = float(sys.argv[i + 1])
+        b = float(sys.argv[i + 2])
+        return a,b
+    except:
+        sys.stderr.write("data must be numbers\n")
+        sys.exit(84)
+
+def verif_simple(i, nb_arg):
+    if (i + 1 >= nb_arg):
+        sys.stderr.write("need more data\n")
+        sys.exit(84)
+    try:
+        a = float(sys.argv[i + 1])
+        return a
+    except:
+        sys.stderr.write("data must be numbers\n")
+        sys.exit(84)
+
+matrix_final = [[1, 0, 0], [0, 1, 0], [0, 0, 1]] # matrice identité = null
+
+while (i < nb_arg):
+    match(sys.argv[i]):
+        case "-t":
+            a,b = verif_duo(i, nb_arg)
+            print(f"Translation along vector ({a:.0f}, {b:.0f})")
+            matrix_final = multiplies_matrix(translation_matrix(a,b), matrix_final)
+            i += 3
+        case "-z":
+            a,b = verif_duo(i, nb_arg)
+            print(f"Scaling by factors {a:.0f} and {b:.0f}")
+            matrix_final = multiplies_matrix(scaling_matrix(a,b), matrix_final)
+            i += 3
+        case "-r":
+            a = verif_simple(i, nb_arg)
+            print(f"Rotation by a {a:.0f} degree angle")
+            matrix_final = multiplies_matrix(rotation_matrix(radians(a)), matrix_final)
+            i += 2
+        case "-s":
+            a = verif_simple(i, nb_arg)
+            print(f"Reflection over an axis with an inclination angle of {a:.0f} degrees")
+            matrix_final = multiplies_matrix(reflection_matrix(radians(a)), matrix_final)
+            i += 2
+        case _:
+            sys.stderr.write("invalid arg, use -h\n")
+            sys.exit(84)
+
+for i in range(len(matrix_final)):
+    for i2 in range(len(matrix_final[i])):
+        print(f"{round(matrix_final[i][i2], 2) + 0.0:.2f}", end='')
+        if (i2 != len(matrix_final[i]) - 1):
+            print("\t", end='')
+    print()
+true_final_matrix = multiplies_matrix_vector(matrix_final, vector(x, y))
+print(f"({x:.2f}, {y:.2f}) => ({round(true_final_matrix[0][0], 2) + 0.00:.2f}, {round(true_final_matrix[1][0], 2) + 0.00:.2f})")

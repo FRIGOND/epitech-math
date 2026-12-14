@@ -1,0 +1,106 @@
+#!/usr/bin/env python3
+
+from math import ceil, sqrt
+from matrix_operation import *
+import sys
+
+def encrypt_message():
+    key_matrix = matrix_smallest_square_str(sys.argv[2])
+    matrix_msg = matrix_n_column_str(sys.argv[1], len(key_matrix), 0)
+    matrix_code = multiplies_matrix(matrix_msg, key_matrix)
+
+    print("Key matrix:")
+    for line in range(len(key_matrix)):
+        for pos_line in range(len(key_matrix[0])):
+            print(key_matrix[line][pos_line], end='')
+            if (pos_line != (len(key_matrix[0]) - 1)):
+                print(end='\t')
+        print()
+    print()
+
+    print("Encrypted message:")
+    for line in range(len(matrix_code)):
+        for pos_line in range(len(matrix_code[line])):
+            print(matrix_code[line][pos_line], end='')
+            if ((pos_line != (len(matrix_code[line]) - 1)) or (line != (len(matrix_code) - 1))):
+                print(end=' ')
+    print()
+
+
+def decrypt_message():
+    key_matrix = matrix_smallest_square_str(sys.argv[2])
+    match len(key_matrix):
+        case 1:
+            matrix_key_inverse = [[1/key_matrix[0][0]]]
+        case 2:
+            matrix_key_inverse = matrix_inverse(key_matrix)
+        case 3:
+            matrix_key_inverse = inverse_3x3_matrix(key_matrix)
+        case _:
+            sys.stderr.write("Bonus too hard for me :(\n")
+            sys.exit(84)
+
+    str_complete = sys.argv[1].split()
+    matrix_chiffre = matrix_n_column_str(str_complete, len(key_matrix), 1)
+    matrix_decode = multiplies_matrix(matrix_chiffre, matrix_key_inverse)
+
+    print("Key matrix:")
+    for line in range(len(matrix_key_inverse)):
+        for pos_line in range(len(matrix_key_inverse[0])):
+            print(round(matrix_key_inverse[line][pos_line], 3) + 0.00, end='')
+            if (pos_line != (len(matrix_key_inverse[0]) - 1)):
+                print(end='\t')
+        print()
+    print()
+    
+    print("Decrypted message:")
+    for line in range(len(matrix_decode)):
+            for pos_line in range(len(matrix_decode[line])):
+                if (round(matrix_decode[line][pos_line]) != 0):
+                    print(chr(round(matrix_decode[line][pos_line])), end='')
+    print()
+    
+
+
+
+
+
+
+
+
+
+
+
+nb_arg = len(sys.argv)
+
+if (nb_arg == 2):
+    if (sys.argv[1] == "-h"):
+        print("USAGE")
+        print("\t./103cipher message key flag\n")
+        print("DESCRIPTION")
+        print("\tmessage\ta message, made of ASCII characters")
+        print("\tkey\tthe encryption key, made of ASCII characters")
+        print("\tflag\t0 for the message to be encrypted, 1 to be decrypted")
+        sys.exit(0)
+
+if (nb_arg != 4):
+    sys.stderr.write("Usage info: ./103cipher -h\n")
+    sys.exit(84)
+
+if (sys.argv[3] == "0" or sys.argv[3] == "1"):
+    flag = (int)(sys.argv[3])
+else:
+    sys.stderr.write("Unknow flag\n")
+    sys.stderr.write("Usage info: ./103cipher -h\n")
+    sys.exit(84)
+
+if (len(sys.argv[1]) == 0 or len(sys.argv[2]) == 0):
+    sys.stderr.write("Message or key cannot void\n")
+    sys.stderr.write("Usage info: ./103cipher -h\n")
+    sys.exit(84)
+
+if (flag == 0):
+    encrypt_message()
+else:
+    decrypt_message()
+

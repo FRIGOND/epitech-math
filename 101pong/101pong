@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+
+from math import *
+import sys
+
+def vector(x, y, z):
+    return [x, y, z]
+
+def sum_vector(v1, v2):
+    return [v1[0] + v2[0], v1[1] + v2[1], v1[2] + v2[2]]
+
+def difference(v1, v2):
+    return [v1[0] - v2[0], v1[1] - v2[1], v1[2] - v2[2]]
+
+def vector_multiplication(v1, m):
+    return [v1[0] * m, v1[1] * m, v1[2] * m]
+
+def norm_vector(v):
+    return sqrt(v[0]**2 + v[1]**2 + v[2]**2)
+
+def position_in_time(x1, y1, z1, x2, y2, z2, t):
+    v1 = vector(x1, y1, z1)
+    v2 = vector(x2, y2, z2)
+    difference_vector = difference(v2, v1)
+    return sum_vector(v2, vector_multiplication(difference_vector, t))
+
+def hit_the_ball(x1, y1, z1, x2, y2, z2):
+    v2 = vector(x2, y2, z2)
+    position = position_in_time(x1, y1, z1, x2, y2, z2, 1)
+    if (position[2] <= v2[2] < 0 or position[2] >= v2[2] > 0):
+        return False
+    else:
+        return True
+
+def angle_vector_ball(v):
+    return abs(degrees(asin(v[2] / norm_vector(v))))
+
+nb_ag = len(sys.argv)
+
+if nb_ag != 8:
+    sys.stderr.write("Usage: ./function.py x1 y1 z1 x2 y2 z2 t\n")
+    sys.exit(84)
+
+try:
+    x1 = float(sys.argv[1])
+    y1 = float(sys.argv[2])
+    z1 = float(sys.argv[3])
+    x2 = float(sys.argv[4])
+    y2 = float(sys.argv[5])
+    z2 = float(sys.argv[6])
+    t = int(sys.argv[7])
+except:
+    sys.stderr.write("Error: All arguments must be numbers.\n")
+    sys.exit(84)
+
+if (t < 0):
+    sys.stderr.write("Error: Time cannot negative\n")
+    sys.exit(84)
+
+print("The velocity vector of the ball is:")
+vector_before = vector(x1, y1, z1)
+vectore_acutal = vector(x2, y2, z2)
+vector_dif = difference(vectore_acutal, vector_before)
+print(f"({vector_dif[0]:.2f}, {vector_dif[1]:.2f}, {vector_dif[2]:.2f})")
+
+print(f"At time t + {t}, ball coordinates will be:")
+pos_in_time = position_in_time(x1, y1, z1, x2, y2, z2, t)
+print(f"({pos_in_time[0]:.2f}, {pos_in_time[1]:.2f}, {pos_in_time[2]:.2f})")
+
+if (hit_the_ball(x1, y1, z1, x2, y2, z2)):
+    if (norm_vector(vector_dif) == 0):
+            sys.stderr.write("No angle because the position not upgrade in the time")
+            sys.exit()
+    print("The incidence angle is:")
+    print(f"{angle_vector_ball(vector_dif):.2f} degrees")
+else:
+    print("The ball won't reach the paddle.")

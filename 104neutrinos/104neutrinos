@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+
+import sys
+from bootstrap import *
+
+nb_arg = len(sys.argv)
+
+if (nb_arg == 2):
+    if (sys.argv[1] == "-h"):
+        print("USAGE")
+        print("\t./104neutrinos n a h sd\n")
+        print("DESCRIPTION")
+        print("\tn\tnumber of values")
+        print("\ta\tarithmetic mean")
+        print("\th\tharmonic mean")
+        print("\tsd\tstandard deviation")
+        sys.exit(0)
+
+if (nb_arg != 5):
+    sys.stderr.write("Usage info: ./104neutrinos -h\n")
+    sys.exit(84)
+
+try:
+    n = int(sys.argv[1])
+    a = float(sys.argv[2])
+    h = float(sys.argv[3])
+    sd = float(sys.argv[4])
+except:
+    sys.stderr.write("Error: Invalid input. Please provide numeric values for n, a, h, and sd.\n")
+    sys.exit(84)
+
+if (n <= 0) or (sd < 0) or (a < 0) or (h < 0):
+    sys.stderr.write("Error: n must be greater than 0 and sd must be non-negative.\n")
+    sys.exit(84)
+
+boucle = True
+rms_first = first_rms(a, sd)
+
+while (boucle):
+    print("Enter next value: ", end="")
+    entry = input()
+    if (entry == "END"):
+        boucle = False
+        break
+    try:
+        new_value = float(entry)
+    except:
+        sys.stderr.write("Error: Invalid input. Please enter a numeric value or END.\n")
+        continue
+    dispersion = dispersion_measures(root_mean_square(n, rms_first, new_value), arithmetic_mean(n, a, new_value))
+    arithmetic_mean_value = arithmetic_mean(n, a, new_value)
+    harmonic_mean_value = harmonic_mean(n, h, new_value)
+    root_mean_square_value = root_mean_square(n, rms_first, new_value)
+    print("\tNumber of values:\t", n + 1)
+    print("\tStandard deviation:\t", f"{dispersion:.2f}")
+    print("\tArithmetic mean:\t", f"{arithmetic_mean_value:.2f}")
+    print("\tRoot mean square:\t", f"{root_mean_square_value:.2f}")
+    print("\tHarmonic mean:\t\t", f"{harmonic_mean_value:.2f}")
+    print()
+    n += 1
+    sd = dispersion
+    a = arithmetic_mean_value
+    h = harmonic_mean_value
+    rms_first = root_mean_square_value
